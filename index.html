@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최유준 · 백엔드 포트폴리오</title>
+<meta name="description" content="백엔드 엔지니어 최유준의 포트폴리오. 이벤트 기반 MSA, 동시성, 데이터 정합성, 장애 재현 실험.">
+<meta property="og:title" content="최유준 · 백엔드 포트폴리오">
+<meta property="og:description" content="동시 처리와 장애 상황을 직접 재현하고, 개선을 숫자로 확인합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6f7; --paper: #ffffff; --ink: #17191c; --ink-2: #4d535a; --muted: #858b92;
+    --line: #d8dce0; --box: #f0f2f4; --accent: #2f4a66; --good: #2f6b4a;
+    --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416; --paper: #181b1e; --ink: #e6e8ea; --ink-2: #aab0b6; --muted: #7d848b;
+      --line: #2d3237; --box: #20252a; --accent: #8fb0d1; --good: #7fc29b; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.7;
+    -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 0 20px 96px; }
+
+  header.top { padding: 64px 0 36px; border-bottom: 1px solid var(--line); }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+  h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1.25; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em; }
+  .role { margin: 0 0 20px; font-size: 17px; color: var(--ink-2); font-weight: 500; }
+  .lede p { margin: 0; color: var(--ink-2); max-width: 62ch; }
+  .lede p + p { margin-top: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 22px; font-size: 14px; color: var(--muted); }
+  .meta b { font-weight: 500; color: var(--ink-2); margin-right: 6px; }
+  .meta a { text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .btn { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 6px; font-size: 14.5px; font-weight: 500; text-decoration: none; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #121416; } }
+  .btn:hover { border-color: var(--accent); }
+
+  section { padding-top: 48px; }
+  .sec-no { font-family: var(--mono); font-size: 12.5px; color: var(--accent); letter-spacing: .06em; margin: 0 0 6px; }
+  h2 { font-size: 22px; font-weight: 600; margin: 0 0 18px; line-height: 1.35; }
+
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .num { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+  .num .what { font-size: 13.5px; color: var(--ink-2); margin: 0 0 8px; line-height: 1.5; }
+  .num .val { font-family: var(--mono); font-size: 15px; margin: 0; }
+  .num .val .from { color: var(--muted); }
+  .num .val .to { color: var(--good); font-weight: 600; font-size: 20px; }
+  .num .how { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+
+  a.card { display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 22px 24px; text-decoration: none; color: var(--ink); transition: border-color .15s; }
+  a.card + a.card { margin-top: 12px; }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); }
+  .card-tag { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: .04em; margin: 0 0 4px; }
+  .card h3 { font-size: 17.5px; font-weight: 600; margin: 0 0 6px; line-height: 1.45; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  .card .go { display: inline-block; margin-top: 10px; font-size: 13.5px; color: var(--accent); }
+
+  ul.evidence { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.evidence li { border-bottom: 1px solid var(--line); }
+  ul.evidence a { display: flex; justify-content: space-between; gap: 12px; padding: 12px 2px; text-decoration: none; color: var(--ink); font-size: 15px; }
+  ul.evidence a:hover { color: var(--accent); }
+  ul.evidence span { color: var(--muted); font-size: 13.5px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .stack li { font-size: 13.5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink-2); }
+  .stack li.main { color: var(--ink); border-color: var(--accent); font-weight: 500; }
+
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    header.top { padding-top: 44px; }
+    .nums { grid-template-columns: 1fr; }
+    ul.evidence a { flex-direction: column; gap: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="kicker">PORTFOLIO · BACKEND</p>
+    <h1>최유준</h1>
+    <p class="role">소프트웨어 엔지니어 (백엔드 · 데이터)</p>
+    <div class="lede">
+      <p>Java · Spring으로 이벤트 기반 백엔드를 만들고, 동시성 · 트랜잭션 · 데이터 정합성 문제를 다룹니다.</p>
+      <p>동시 처리나 장애 상황을 직접 재현해 문제를 찾고, 고치기 전과 같은 조건에서 다시 재서 개선을 숫자로 확인합니다.</p>
+    </div>
+    <div class="meta">
+      <span><b>이메일</b><a href="mailto:nsa01775@naver.com">nsa01775@naver.com</a></span>
+      <span><b>GitHub</b><a href="https://github.com/pathfinder357">pathfinder357</a></span>
+      <span><b>블로그</b><a href="https://velog.io/@pathfinder357">velog.io/@pathfinder357</a></span>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="resume.html">이력서 보기</a>
+      <a class="btn" href="resume.pdf" download="최유준_이력서.pdf">이력서 PDF</a>
+      <a class="btn" href="GameQuest.html">대표 포트폴리오</a>
+    </div>
+  </header>
+
+  <section>
+    <p class="sec-no">01</p>
+    <h2>숫자로 확인한 개선</h2>
+    <div class="nums">
+      <div class="num">
+        <p class="what">동시 지급 시 XP를 잃은 사용자</p>
+        <p class="val"><span class="from">33명</span> → <span class="to">0명</span></p>
+        <p class="how">원자적 UPDATE + 지급 이력 유니크 제약 · 400명 800건 동시 지급</p>
+      </div>
+      <div class="num">
+        <p class="what">파티 퀘스트 완료 누락 · 중복</p>
+        <p class="val"><span class="from">37건</span> → <span class="to">0건</span></p>
+        <p class="how">완료 조건을 WHERE에 넣은 단일 UPDATE · 100개 파티 동시 완료</p>
+      </div>
+      <div class="num">
+        <p class="what">10만 명 랭킹 재구축 시간</p>
+        <p class="val"><span class="from">69.7초</span> → <span class="to">1.7초</span></p>
+        <p class="how">N+1 · 전체 정렬 제거, 인덱스로 필요한 만큼만 읽기</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="sec-no">02</p>
+    <h2>글</h2>
+    <a class="card" href="GameQuest.html">
+      <p class="card-tag">RP GYM · GAME SERVICE</p>
+      <h3>이벤트 기반 MSA에서 데이터 정합성 지키기</h3>
+      <p>걷기 · 운동으로 퀘스트를 깨면 XP를 주는 건강 게임 앱의 Game Service. 쓰기 정합성, 읽기 모델 일관성, 장애 격리, 처리 용량을 장별로 정리했습니다.</p>
+      <span class="go">읽기 →</span>
+    </a>
+    <a class="card" href="kafka-hook.html">
+      <p class="card-tag">KAFKA · 장애 재현</p>
+      <h3>Kafka 이벤트 기반 시스템에서 숨은 장애와 유실을 잡은 과정</h3>
+      <p>브로커 3대 중 2대를 끄고 Outbox 발행기를 전송 도중 강제 종료해 유실이 정말 0인지 확인하고, 멈췄는데 정상이라던 모니터링의 허점을 지표 · 로그 · 트레이스 순서로 잡았습니다.</p>
+      <span class="go">읽기 →</span>
+    </a>
+  </section>
+
+  <section>
+    <p class="sec-no">03</p>
+    <h2>실험 근거</h2>
+    <ul class="evidence">
+      <li><a href="evidence/party-concurrency-400.html">파티 동시 완료 실험 <span>400명 동시 요청</span></a></li>
+      <li><a href="evidence/party-counter-test.html">파티 카운터 경합 테스트 <span>누락 · 중복 판정</span></a></li>
+      <li><a href="evidence/sync-spike-capacity.html">정각 동기화 처리 용량 <span>초당 423건 · 병목 WAL 동기화</span></a></li>
+      <li><a href="evidence/game-tables-erd.html">XP 보상 테이블 설계 <span>ERD</span></a></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="sec-no">04</p>
+    <h2>기술</h2>
+    <ul class="stack">
+      <li class="main">Java</li><li class="main">Spring Boot</li><li class="main">Spring Data JPA</li>
+      <li>QueryDSL</li><li>PostgreSQL</li><li>Redis</li><li>Kafka</li><li>RabbitMQ</li>
+      <li>JUnit 5</li><li>Testcontainers</li><li>Docker</li><li>GitHub Actions</li><li>Prometheus · Grafana</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>최유준 · 백엔드 포트폴리오</span>
+    <a href="https://github.com/pathfinder357/my-portfolio">이 사이트의 저장소</a>
+  </footer>
+</div>
+</body>
+</html>
